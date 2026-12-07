@@ -18,19 +18,25 @@ export default function SignupPage() {
       return;
     }
     setStatus({ tipo: 'loading', mensaje: 'Verificando tu DNI…' });
-    const { data: profesor, error: errProfesor } = await supabase.from('profesores').select('id, nombre').eq('dni', dni.trim()).maybeSingle();
+
+    const { data: filas, error: errProfesor } = await supabase.rpc('buscar_profesor_por_dni', { p_dni: dni.trim() });
     if (errProfesor) { setStatus({ tipo: 'error', mensaje: `Error de conexión: ${errProfesor.message}` }); return; }
+    const profesor = filas?.[0];
     if (!profesor) { setStatus({ tipo: 'error', mensaje: 'No encontramos ningún profesor con ese DNI en el sistema. Pedile al equipo directivo que te den de alta antes de registrarte.' }); return; }
-    const { data: perfilExistente } = await supabase.from('perfiles').select('user_id').eq('profesor_id', profesor.id).maybeSingle();
-    if (perfilExistente) { setStatus({ tipo: 'error', mensaje: `Ya existe una cuenta creada para ${profesor.nombre}. Si sos vos y olvidaste la contraseña, usá "¿Olvidaste tu contraseña?" en el login.` }); return; }
+    const nombreMostrado = [profesor.apellido, profesor.nombre].filter(Boolean).join(', ');
+    if (profesor.tiene_cuenta) { setStatus({ tipo: 'error', mensaje: `Ya existe una cuenta creada para ${nombreMostrado}. Si sos vos y olvidaste la contraseña, usá "¿Olvidaste tu contraseña?" en el login.` }); return; }
+
     setStatus({ tipo: 'loading', mensaje: 'Creando tu cuenta…' });
-    const { data: authData, error: errAuth } = await supabase.auth.signUp({ email: email.trim(), password });
+    const { data: authData, error: errAuth } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: { data: { dni: dni.trim() } },
+    });
     if (errAuth) { setStatus({ tipo: 'error', mensaje: `No se pudo crear la cuenta: ${errAuth.message}` }); return; }
     if (!authData.user) { setStatus({ tipo: 'error', mensaje: 'No se pudo crear la cuenta — es posible que ese email ya esté registrado. Probá con "¿Olvidaste tu contraseña?" en el login.' }); return; }
-    const { error: errPerfil } = await supabase.from('perfiles').insert({ user_id: authData.user.id, profesor_id: profesor.id, rol: 'docente' });
-    if (errPerfil) { setStatus({ tipo: 'error', mensaje: `Tu cuenta se creó pero hubo un problema al vincularla: ${errPerfil.message}. Avisale a dirección.` }); return; }
+
     if (authData.session) { router.push('/materias'); }
-    else { setStatus({ tipo: 'ok', mensaje: `¡Listo, ${profesor.nombre}! Te enviamos un email de confirmación — abrilo y después ingresá con tu email y contraseña.` }); }
+    else { setStatus({ tipo: 'ok', mensaje: `¡Listo, ${nombreMostrado}! Te enviamos un email de confirmación — abrilo y después ingresá con tu email y contraseña.` }); }
   }
 
   return (
