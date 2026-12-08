@@ -93,7 +93,7 @@ export default function Header({ docente, titulo }) {
               overflow: 'hidden'
             }}>
               <div style={{ padding: '12px 16px', borderBottom: '1px solid #e5e7eb', fontWeight: 600, color: '#1e3a8a', fontSize: 14 }}>
-                {docente.nombre || docente.rol}
+                {docente.nombreCompleto || docente.nombre || docente.rol}
               </div>
               <button
                 onClick={() => { router.push('/materias'); setAbierto(false); }}

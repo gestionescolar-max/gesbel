@@ -87,7 +87,7 @@ export default function Sidebar({ docente, titulo, children }) {
                             borderRadius: 6,
                             border: '1px solid rgba(255,255,255,0.08)'
                         }}>
-                            <div style={{ fontWeight: 500, color: '#fff', marginBottom: 2, fontSize: 13 }}>{docente.nombre}</div>
+                            <div style={{ fontWeight: 500, color: '#fff', marginBottom: 2, fontSize: 13 }}>{docente.nombreCompleto || docente.nombre}</div>
                             <div style={{ color: 'rgba(255,255,255,0.5)', textTransform: 'capitalize', fontSize: 11 }}>{docente.rol || 'Usuario'}</div>
                         </div>
                     )}
